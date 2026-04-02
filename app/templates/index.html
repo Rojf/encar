@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imported Cars</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <div class="brand">MVP / test task</div>
+            <a class="header-link" href="/api/cars">API</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <p class="hero-label">Imported car catalog</p>
+            <h1>Cars from ENCAR</h1>
+            <p class="hero-text">
+                Daily-updated catalog with server-side rendering and a simple clean interface.
+            </p>
+
+            <form class="filters" method="get" action="/">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search by brand or model">
+
+                <select name="brand">
+                    <option value="">All brands</option>
+                    {% for item in brands %}
+                        <option value="{{ item }}" {% if item == selected_brand %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Show cars</button>
+            </form>
+
+            <div class="hero-meta">{{ cars_count }} cars found</div>
+        </div>
+    </section>
+
+    <main class="container page-content">
+        {% if cars %}
+            <section class="cards-grid">
+                {% for car in cars %}
+                    <article class="car-card">
+                        <div class="car-image-wrap">
+                            {% if car.photo_url %}
+                                <img src="{{ car.photo_url }}" alt="{{ car.title }}" loading="lazy">
+                            {% else %}
+                                <div class="no-image">No photo</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="car-body">
+                            <div class="car-head">
+                                <h2>{{ car.title }}</h2>
+                                {% if car.year %}
+                                    <span class="year-badge">{{ car.year }}</span>
+                                {% endif %}
+                            </div>
+
+                            <ul class="car-meta">
+                                <li><span>Brand</span><strong>{{ car.brand }}</strong></li>
+                                <li><span>Model</span><strong>{{ car.model or '—' }}</strong></li>
+                                <li><span>Mileage</span><strong>{{ format_mileage(car.mileage_km) }}</strong></li>
+                                <li><span>Price</span><strong>{{ format_price(car.price_krw) }}</strong></li>
+                            </ul>
+
+                            <a class="open-button" href="{{ car.source_url }}" target="_blank" rel="noopener noreferrer">Open source ad</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <div class="empty-state">
+                No cars yet. Run <code>python scripts/refresh_encar.py --url "ENCAR_URL"</code> and refresh the page.
+            </div>
+        {% endif %}
+
+        {% if total_pages > 1 %}
+            <nav class="pagination">
+                {% if has_prev %}
+                    <a href="/?page={{ prev_page }}&q={{ query }}&brand={{ selected_brand }}">← Prev</a>
+                {% endif %}
+
+                <span>Page {{ page }} / {{ total_pages }}</span>
+
+                {% if has_next %}
+                    <a href="/?page={{ next_page }}&q={{ query }}&brand={{ selected_brand }}">Next →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </main>
+</body>
+</html>
